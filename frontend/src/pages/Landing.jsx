@@ -29,8 +29,8 @@ const APP_URL = '/app';
 const DOCS_URL =
   (import.meta.env.VITE_API_URL || 'http://localhost:8000').replace(/\/$/, '') +
   '/docs';
-/* TODO: replace with your repository URL once pushed to GitHub. */
-const GITHUB_URL = '#';
+/* Public repository (used by the nav GitHub icon and the footer link). */
+const GITHUB_URL = 'https://github.com/AbhayVyasCode/inventoryOMS';
 
 const NAV_LINKS = [
   { href: '#features', label: 'Features' },
