@@ -1,0 +1,47 @@
+# Render Blueprint (https://render.com/docs/blueprint-spec)
+#
+# Provisions:
+#   1. A managed PostgreSQL database.
+#   2. A web service running the FastAPI backend, built from ./backend/Dockerfile.
+#
+# Usage:
+#   1. Push this repository to GitHub.
+#   2. In Render: New → Blueprint, then select this repo. Render reads render.yaml.
+#   3. Apply. DATABASE_URL is wired automatically from the managed database.
+#
+# Note: Render's managed Postgres connection string uses the bare
+# "postgresql://" scheme. The backend normalises it to the explicit
+# SQLAlchemy "postgresql+psycopg2://" driver form (see Settings.database_url
+# in backend/app/config.py), so the value from the database is used as-is.
+#
+# The frontend is deployed separately (Vercel/Netlify, or a Render static
+# site) — see the README deployment guide.
+
+databases:
+  - name: inventory-db
+    databaseName: inventory
+    user: inventory
+    plan: free            # bump to a paid plan for production workloads
+
+services:
+  - type: web
+    name: inventory-backend
+    runtime: docker
+    plan: free            # bump to a paid plan for production workloads
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /health
+    envVars:
+      # Connection string supplied by the managed database above.
+      - key: DATABASE_URL
+        fromDatabase:
+          name: inventory-db
+          property: connectionString
+      # Set this to your deployed frontend origin once known, e.g.
+      # https://your-frontend.vercel.app  (use "*" only for quick testing).
+      - key: BACKEND_CORS_ORIGINS
+        value: "*"
+      - key: LOW_STOCK_THRESHOLD
+        value: "10"
+      - key: PROJECT_NAME
+        value: "Inventory & Order Management API"

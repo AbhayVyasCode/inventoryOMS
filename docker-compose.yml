@@ -1,0 +1,65 @@
+# Docker Compose stack for the Inventory & Order Management System.
+#
+#   db       -> PostgreSQL 16 (data persisted in the named volume "pgdata")
+#   backend  -> FastAPI / Uvicorn API (waits for db to be healthy)
+#   frontend -> React build served by nginx
+#
+# All credentials/URLs come from the environment (see .env.example) with safe
+# defaults — nothing sensitive is hardcoded. Copy .env.example to .env first:
+#
+#   cp .env.example .env        # macOS/Linux
+#   copy .env.example .env      # Windows
+#
+# Then bring everything up with:
+#
+#   docker compose up --build
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: ${POSTGRES_DB:-inventory}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      # Wait until Postgres can actually accept connections.
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-inventory}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    environment:
+      # Point the API at the "db" service (Compose DNS name), not localhost.
+      DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@db:5432/${POSTGRES_DB:-inventory}
+      BACKEND_CORS_ORIGINS: ${BACKEND_CORS_ORIGINS:-*}
+      LOW_STOCK_THRESHOLD: ${LOW_STOCK_THRESHOLD:-10}
+      PROJECT_NAME: ${PROJECT_NAME:-Inventory & Order Management API}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        # Baked into the static bundle at build time. For the Compose stack the
+        # browser talks to the backend on the host's published port 8000.
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:8000}
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "3000:80"
+
+volumes:
+  pgdata:

@@ -1,0 +1,22 @@
+{
+  "name": "inventory-order-management-frontend",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "React (JavaScript) frontend for the Inventory & Order Management System.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview --port 4173"
+  },
+  "dependencies": {
+    "axios": "^1.7.2",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^6.24.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.1",
+    "vite": "^5.3.1"
+  }
+}
