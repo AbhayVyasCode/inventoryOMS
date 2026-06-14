@@ -1,5 +1,5 @@
 /**
- * StatCard — dashboard metric card.
+ * StatCard — dashboard metric card with a colored accent stripe + icon.
  *
  * @param {string} label
  * @param {string|number} value
@@ -9,7 +9,7 @@
  */
 export default function StatCard({ label, value, icon, accent = 'indigo', hint }) {
   return (
-    <div className="stat-card">
+    <div className={`stat-card stat-card--${accent}`}>
       <div className={`stat-card__icon stat-card__icon--${accent}`}>{icon}</div>
       <div className="stat-card__body">
         <div className="stat-card__label">{label}</div>

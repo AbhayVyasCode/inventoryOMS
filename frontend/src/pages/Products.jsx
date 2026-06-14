@@ -9,6 +9,7 @@ import { useToast } from '../context/ToastContext.jsx';
 import Modal from '../components/Modal.jsx';
 import ConfirmDialog from '../components/ConfirmDialog.jsx';
 import Spinner from '../components/Spinner.jsx';
+import { TableSkeleton } from '../components/Skeleton.jsx';
 import EmptyState from '../components/EmptyState.jsx';
 import ErrorState from '../components/ErrorState.jsx';
 import { StockBadge } from '../components/Badge.jsx';
@@ -237,7 +238,13 @@ export default function Products() {
 
   // --- Render --------------------------------------------------------------
   const renderBody = () => {
-    if (loading) return <Spinner label="Loading products…" />;
+    if (loading)
+      return (
+        <TableSkeleton
+          rows={6}
+          columns={['28%', '18%', '14%', '14%', '14%', '12%']}
+        />
+      );
     if (error) {
       return (
         <ErrorState
@@ -332,10 +339,15 @@ export default function Products() {
   };
 
   return (
-    <div>
+    <div className="page">
       <div className="page-head">
         <div className="page-head__text">
-          <h2>Products</h2>
+          <div className="page-head__title-row">
+            <h2>Products</h2>
+            {!loading && !error ? (
+              <span className="count-pill">{products.length}</span>
+            ) : null}
+          </div>
           <p className="page-head__subtitle">
             Manage your catalog and stock levels.
           </p>

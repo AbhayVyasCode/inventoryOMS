@@ -6,6 +6,7 @@ import { listCustomers } from '../api/customers.js';
 import { useToast } from '../context/ToastContext.jsx';
 import Modal from '../components/Modal.jsx';
 import Spinner from '../components/Spinner.jsx';
+import { TableSkeleton } from '../components/Skeleton.jsx';
 import EmptyState from '../components/EmptyState.jsx';
 import ErrorState from '../components/ErrorState.jsx';
 import { StatusBadge } from '../components/Badge.jsx';
@@ -211,7 +212,13 @@ export default function Orders() {
 
   // --- Render --------------------------------------------------------------
   const renderBody = () => {
-    if (loading) return <Spinner label="Loading orders…" />;
+    if (loading)
+      return (
+        <TableSkeleton
+          rows={6}
+          columns={['12%', '30%', '12%', '16%', '15%', '15%']}
+        />
+      );
     if (error) {
       return (
         <ErrorState
@@ -253,7 +260,7 @@ export default function Orders() {
               <tr
                 key={o.id}
                 className="is-clickable"
-                onClick={() => navigate(`/orders/${o.id}`)}
+                onClick={() => navigate(`/app/orders/${o.id}`)}
               >
                 <td className="cell-strong">#{o.id}</td>
                 <td>{o.customer_name || '—'}</td>
@@ -283,10 +290,15 @@ export default function Orders() {
     products.length > 0;
 
   return (
-    <div>
+    <div className="page">
       <div className="page-head">
         <div className="page-head__text">
-          <h2>Orders</h2>
+          <div className="page-head__title-row">
+            <h2>Orders</h2>
+            {!loading && !error ? (
+              <span className="count-pill">{orders.length}</span>
+            ) : null}
+          </div>
           <p className="page-head__subtitle">
             Create orders and review past sales. Click a row for details.
           </p>

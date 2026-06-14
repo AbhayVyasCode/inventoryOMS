@@ -1,4 +1,4 @@
-import { NavLink } from 'react-router-dom';
+import { NavLink, Link } from 'react-router-dom';
 import {
   DashboardIcon,
   ProductsIcon,
@@ -6,13 +6,14 @@ import {
   OrdersIcon,
   BoxIcon,
   CloseIcon,
+  ArrowLeftIcon,
 } from './icons.jsx';
 
 const NAV_ITEMS = [
-  { to: '/', label: 'Dashboard', icon: DashboardIcon, end: true },
-  { to: '/products', label: 'Products', icon: ProductsIcon },
-  { to: '/customers', label: 'Customers', icon: CustomersIcon },
-  { to: '/orders', label: 'Orders', icon: OrdersIcon },
+  { to: '/app', label: 'Dashboard', icon: DashboardIcon, end: true },
+  { to: '/app/products', label: 'Products', icon: ProductsIcon },
+  { to: '/app/customers', label: 'Customers', icon: CustomersIcon },
+  { to: '/app/orders', label: 'Orders', icon: OrdersIcon },
 ];
 
 /**
@@ -29,12 +30,14 @@ export default function Sidebar({ open, onClose, onNavigate }) {
   return (
     <aside className={`sidebar ${open ? 'sidebar--open' : ''}`}>
       <div className="sidebar__brand">
-        <span className="sidebar__brand-logo" aria-hidden="true">
-          <BoxIcon size={22} />
-        </span>
-        <span className="sidebar__brand-text">
-          Inventory<span className="sidebar__brand-accent">OMS</span>
-        </span>
+        <Link to="/app" className="sidebar__brand-link" onClick={onNavigate}>
+          <span className="sidebar__brand-logo" aria-hidden="true">
+            <BoxIcon size={22} />
+          </span>
+          <span className="sidebar__brand-text">
+            Inventory<span className="sidebar__brand-accent">OMS</span>
+          </span>
+        </Link>
         <button
           type="button"
           className="sidebar__close"
@@ -44,6 +47,8 @@ export default function Sidebar({ open, onClose, onNavigate }) {
           <CloseIcon size={20} />
         </button>
       </div>
+
+      <div className="sidebar__section">Menu</div>
 
       <nav className="sidebar__nav" aria-label="Primary">
         {NAV_ITEMS.map(({ to, label, icon: Icon, end }) => (
@@ -65,7 +70,9 @@ export default function Sidebar({ open, onClose, onNavigate }) {
       </nav>
 
       <div className="sidebar__footer">
-        <span className="sidebar__footer-text">Inventory &amp; Orders</span>
+        <Link to="/" className="sidebar__home-link" onClick={onNavigate}>
+          <ArrowLeftIcon size={15} /> Back to site
+        </Link>
         <span className="sidebar__footer-sub">v1.0.0</span>
       </div>
     </aside>

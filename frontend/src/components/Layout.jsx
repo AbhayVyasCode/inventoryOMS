@@ -1,33 +1,50 @@
 import { useEffect, useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import Sidebar from './Sidebar.jsx';
-import { MenuIcon } from './icons.jsx';
+import {
+  MenuIcon,
+  DashboardIcon,
+  ProductsIcon,
+  CustomersIcon,
+  OrdersIcon,
+  CodeIcon,
+} from './icons.jsx';
+import ThemeToggle from './ThemeToggle.jsx';
 
-// Map route paths to header titles. The longest matching prefix wins so
-// /orders/:id still resolves to "Orders".
-const TITLES = [
-  { match: (p) => p === '/', title: 'Dashboard' },
-  { match: (p) => p.startsWith('/products'), title: 'Products' },
-  { match: (p) => p.startsWith('/customers'), title: 'Customers' },
-  { match: (p) => p.startsWith('/orders'), title: 'Orders' },
+// Interactive API docs live on the backend; honour the configured API base.
+const DOCS_URL =
+  (import.meta.env.VITE_API_URL || 'http://localhost:8000').replace(/\/$/, '') +
+  '/docs';
+
+// Map route paths to a header title + icon. The longest matching prefix wins so
+// /app/orders/:id still resolves to "Orders".
+const SECTIONS = [
+  { match: (p) => p === '/app' || p === '/app/', title: 'Dashboard', Icon: DashboardIcon },
+  { match: (p) => p.startsWith('/app/products'), title: 'Products', Icon: ProductsIcon },
+  { match: (p) => p.startsWith('/app/customers'), title: 'Customers', Icon: CustomersIcon },
+  { match: (p) => p.startsWith('/app/orders'), title: 'Orders', Icon: OrdersIcon },
 ];
 
-function titleForPath(pathname) {
-  const found = TITLES.find((t) => t.match(pathname));
-  return found ? found.title : 'Inventory & Order Management';
+function sectionForPath(pathname) {
+  return (
+    SECTIONS.find((s) => s.match(pathname)) || {
+      title: 'Inventory & Order Management',
+      Icon: DashboardIcon,
+    }
+  );
 }
 
 /**
  * Layout — application shell.
  *
- * Renders the fixed sidebar, a top header with the current page title and a
- * mobile hamburger, and the routed page via <Outlet/>. Manages the mobile
- * drawer open/close state and closes it on route change.
+ * Renders the fixed sidebar, a sticky top header (current section icon + title,
+ * a mobile hamburger and a quick link to the API docs), and the routed page via
+ * <Outlet/>. Manages the mobile drawer and closes it on route change.
  */
 export default function Layout() {
   const location = useLocation();
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const title = titleForPath(location.pathname);
+  const { title, Icon } = sectionForPath(location.pathname);
 
   // Close the mobile drawer whenever the route changes.
   useEffect(() => {
@@ -61,7 +78,21 @@ export default function Layout() {
           >
             <MenuIcon size={22} />
           </button>
+          <span className="app-header__icon" aria-hidden="true">
+            <Icon size={19} />
+          </span>
           <h1 className="app-header__title">{title}</h1>
+          <div className="app-header__right">
+            <ThemeToggle />
+            <a
+              className="app-header__link"
+              href={DOCS_URL}
+              target="_blank"
+              rel="noreferrer"
+            >
+              <CodeIcon size={16} /> API Docs
+            </a>
+          </div>
         </header>
 
         <main className="app-content">

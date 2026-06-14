@@ -6,6 +6,7 @@ import {
   useRef,
   useState,
 } from 'react';
+import { CheckIcon, AlertIcon, InfoIcon } from '../components/icons.jsx';
 
 /**
  * Toast notification system.
@@ -65,22 +66,30 @@ export function ToastProvider({ children }) {
     <ToastContext.Provider value={api}>
       {children}
       <div className="toast-container" role="region" aria-label="Notifications">
-        {toasts.map((t) => (
-          <div key={t.id} className={`toast toast--${t.type}`} role="alert">
-            <span className="toast__icon" aria-hidden="true">
-              {t.type === 'success' ? '✓' : t.type === 'error' ? '!' : 'i'}
-            </span>
-            <span className="toast__message">{t.message}</span>
-            <button
-              type="button"
-              className="toast__close"
-              aria-label="Dismiss notification"
-              onClick={() => dismiss(t.id)}
-            >
-              ×
-            </button>
-          </div>
-        ))}
+        {toasts.map((t) => {
+          const Icon =
+            t.type === 'success'
+              ? CheckIcon
+              : t.type === 'error'
+              ? AlertIcon
+              : InfoIcon;
+          return (
+            <div key={t.id} className={`toast toast--${t.type}`} role="alert">
+              <span className="toast__icon" aria-hidden="true">
+                <Icon size={14} />
+              </span>
+              <span className="toast__message">{t.message}</span>
+              <button
+                type="button"
+                className="toast__close"
+                aria-label="Dismiss notification"
+                onClick={() => dismiss(t.id)}
+              >
+                ×
+              </button>
+            </div>
+          );
+        })}
       </div>
     </ToastContext.Provider>
   );

@@ -55,7 +55,7 @@ export default function OrderDetail() {
     try {
       await deleteOrder(id);
       toast.success(`Order #${id} cancelled. Stock has been restored.`);
-      navigate('/orders');
+      navigate('/app/orders');
     } catch (err) {
       toast.error(err.message);
       setConfirmOpen(false);
@@ -64,12 +64,17 @@ export default function OrderDetail() {
     }
   };
 
-  if (loading) return <Spinner label="Loading order…" />;
+  if (loading)
+    return (
+      <div className="page">
+        <Spinner label="Loading order…" />
+      </div>
+    );
 
   if (error) {
     return (
-      <div>
-        <Link to="/orders" className="back-link">
+      <div className="page">
+        <Link to="/app/orders" className="back-link">
           <ArrowLeftIcon size={16} /> Back to orders
         </Link>
         <ErrorState
@@ -88,8 +93,8 @@ export default function OrderDetail() {
   const isCancelled = order.status === 'cancelled';
 
   return (
-    <div>
-      <Link to="/orders" className="back-link">
+    <div className="page">
+      <Link to="/app/orders" className="back-link">
         <ArrowLeftIcon size={16} /> Back to orders
       </Link>
 

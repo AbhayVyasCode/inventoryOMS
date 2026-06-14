@@ -1,0 +1,178 @@
+/* ============================================================================
+   Tech stack — animated orbital "tech constellation".
+   Everything sizes off a single --orbit length so it scales fluidly.
+   Theme-adaptive via tokens; frozen to a static layout by the global
+   prefers-reduced-motion guard.
+   ========================================================================== */
+
+.lp-orbit {
+  --orbit: min(400px, 86vw);
+  --ri: calc(var(--orbit) * 0.3); /* inner orbit radius */
+  --ro: calc(var(--orbit) * 0.48); /* outer orbit radius */
+  position: relative;
+  width: var(--orbit);
+  height: var(--orbit);
+  margin: 8px auto 0;
+}
+
+/* ---- rotating dashed orbit paths ---------------------------------------- */
+.lp-orbit__ring {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  border-radius: 50%;
+  border: 1px dashed var(--color-border);
+}
+.lp-orbit__ring--inner {
+  width: calc(var(--ri) * 2);
+  height: calc(var(--ri) * 2);
+  animation: lp-orbit-spin 38s linear infinite;
+}
+.lp-orbit__ring--outer {
+  width: calc(var(--ro) * 2);
+  height: calc(var(--ro) * 2);
+  animation: lp-orbit-spin 60s linear infinite reverse;
+}
+
+/* ---- radar pulses emanating from the core ------------------------------- */
+.lp-orbit__pulse {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: calc(var(--orbit) * 0.17);
+  height: calc(var(--orbit) * 0.17);
+  border-radius: 50%;
+  border: 1.5px solid var(--color-primary);
+  opacity: 0;
+  animation: lp-orbit-radar 3s ease-out infinite;
+}
+@keyframes lp-orbit-radar {
+  0% { transform: scale(1); opacity: 0.5; }
+  100% { transform: scale(4.6); opacity: 0; }
+}
+
+/* ---- glowing pulsing core ------------------------------------------------ */
+.lp-orbit__core {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  z-index: 2;
+  width: calc(var(--orbit) * 0.17);
+  height: calc(var(--orbit) * 0.17);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--gradient-brand);
+  color: #fff;
+  animation: lp-orbit-core 3s ease-in-out infinite;
+}
+@keyframes lp-orbit-core {
+  0%, 100% {
+    box-shadow: 0 0 0 5px var(--tint-primary), 0 10px 28px rgba(79, 70, 229, 0.4);
+    transform: scale(1);
+  }
+  50% {
+    box-shadow: 0 0 0 10px var(--tint-primary), 0 14px 40px rgba(79, 70, 229, 0.7);
+    transform: scale(1.06);
+  }
+}
+.lp-orbit__core svg {
+  animation: lp-orbit-corespin 14s linear infinite;
+}
+@keyframes lp-orbit-corespin {
+  to { transform: rotate(360deg); }
+}
+
+/* ---- orbiting groups ---------------------------------------------------- */
+.lp-orbit__group {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+}
+.lp-orbit__group--inner { animation: lp-orbit-spin 26s linear infinite; }
+.lp-orbit__group--outer { animation: lp-orbit-spin 34s linear infinite reverse; }
+@keyframes lp-orbit-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* zero-size anchor at the centre; positioned out onto its orbit via translate */
+.lp-orbit__node {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 0;
+  height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.lp-orbit__node--i0 { transform: translate(0, calc(var(--ri) * -1)); }
+.lp-orbit__node--i1 {
+  transform: translate(calc(var(--ri) * 0.866), calc(var(--ri) * 0.5));
+}
+.lp-orbit__node--i2 {
+  transform: translate(calc(var(--ri) * -0.866), calc(var(--ri) * 0.5));
+}
+.lp-orbit__node--o0 {
+  transform: translate(calc(var(--ro) * 0.866), calc(var(--ro) * -0.5));
+}
+.lp-orbit__node--o1 { transform: translate(0, var(--ro)); }
+.lp-orbit__node--o2 {
+  transform: translate(calc(var(--ro) * -0.866), calc(var(--ro) * -0.5));
+}
+
+/* the visible chip — counter-spins so it stays upright while orbiting */
+.lp-orbit__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-md);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--color-text);
+  white-space: nowrap;
+}
+.lp-orbit__chip svg {
+  color: var(--color-primary);
+  flex-shrink: 0;
+}
+.lp-orbit__chip--inner {
+  border-color: var(--border-accent);
+  animation: lp-orbit-spin 26s linear infinite reverse;
+}
+.lp-orbit__chip--outer {
+  animation: lp-orbit-spin 34s linear infinite;
+}
+
+/* ---- satellite dots travelling along the rings -------------------------- */
+.lp-orbit__sat {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-primary-2);
+  box-shadow: 0 0 8px 1px var(--color-primary-2);
+}
+.lp-orbit__sat--i0 {
+  transform: translate(calc(var(--ri) * 0.866), calc(var(--ri) * -0.5));
+}
+.lp-orbit__sat--i1 {
+  transform: translate(calc(var(--ri) * -0.866), calc(var(--ri) * 0.5));
+}
+.lp-orbit__sat--o0 { transform: translate(0, calc(var(--ro) * -1)); }
+.lp-orbit__sat--o1 { transform: translate(0, var(--ro)); }
+
+@media (max-width: 480px) {
+  .lp-orbit__chip {
+    padding: 5px 9px;
+    font-size: 11px;
+    gap: 4px;
+  }
+}
