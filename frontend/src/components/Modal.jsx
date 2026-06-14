@@ -26,6 +26,15 @@ export default function Modal({
 }) {
   const dialogRef = useRef(null);
   const previouslyFocused = useRef(null);
+  const onCloseRef = useRef(onClose);
+
+  // Keep the latest onClose in a ref so the effect below can stay OUT of its
+  // deps. If onClose were a dep, the effect would re-run on every parent
+  // re-render (e.g. each keystroke in a form) and steal focus back into the
+  // dialog after every key — the classic "can only type one character" bug.
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -35,7 +44,7 @@ export default function Modal({
     const onKeyDown = (e) => {
       if (e.key === 'Escape') {
         e.stopPropagation();
-        onClose();
+        onCloseRef.current();
       }
     };
     document.addEventListener('keydown', onKeyDown);
@@ -44,7 +53,7 @@ export default function Modal({
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
 
-    // Move focus into the dialog.
+    // Move focus into the dialog once, when it opens.
     const focusTimer = window.setTimeout(() => {
       if (dialogRef.current) {
         const focusable = dialogRef.current.querySelector(
@@ -63,7 +72,7 @@ export default function Modal({
         previouslyFocused.current.focus();
       }
     };
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open) return null;
 
